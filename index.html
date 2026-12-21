@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Criptografia a partir de Funções Afim</title>
+  <title>Criptografia e Funções Inversas</title>
 
   <!-- KaTeX: CSS e Scripts para renderizar LaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -150,7 +150,7 @@
     .actions-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       justify-content: center;
       margin-bottom: 32px;
     }
@@ -160,9 +160,9 @@
       align-items: center;
       gap: 8px;
       text-decoration: none;
-      padding: 12px 20px;
+      padding: 11px 18px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       font-weight: 600;
       transition: background-color 0.2s, transform 0.1s;
     }
@@ -276,6 +276,11 @@
       color: #285e61;
     }
 
+    .badge-roxo {
+      background-color: #faf5ff;
+      color: #6b46c1;
+    }
+
     .tool-card h3 {
       font-size: 1.15rem;
       margin: 0 0 10px 0;
@@ -299,12 +304,23 @@
       margin-bottom: 6px;
     }
 
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chapter-list {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
     .chapter-card {
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 18px 20px;
       background-color: #ffffff;
-      margin-bottom: 16px;
     }
 
     .chapter-card h3 {
@@ -380,18 +396,21 @@
       <p>Professor Alex Jordane</p>
     </div>
 
-    <h1>Criptografia a partir de Funções Afim</h1>
-    <p class="subtitulo">Aplicações interativas de codificação e decodificação com aritmética modular</p>
+    <h1>Criptografia e Funções Inversas</h1>
+    <p class="subtitulo">Da Cifra de César à Aritmética Modular — Material de Apoio, Slides e Aplicações Interativas</p>
 
     <div class="actions-bar">
+      <a href="Criptografia.pdf" class="btn btn-primary" target="_blank">
+        📄 Material de Apoio (PDF)
+      </a>
+      <a href="02_Criptografia.pptx" class="btn btn-secondary" download>
+        📊 Slides da Aula (.pptx)
+      </a>
       <a href="cripto.html" class="btn btn-primary">
         🔐 Cifra Afim Manual
       </a>
       <a href="cripto2.html" class="btn btn-teal">
-        🔑 Codificador com Chave Oculta
-      </a>
-      <a href="cripto.py" class="btn btn-secondary" download>
-        🐍 Script Python (.py)
+        🔑 Chave Oculta
       </a>
       <a href="https://github.com/AlexJordane/Criptografia/" class="btn btn-secondary" target="_blank" rel="noopener">
         🔗 Repositório no GitHub
@@ -400,16 +419,58 @@
 
     <div class="intro-box">
       <p>
-        Este projeto reúne ferramentas interativas para o estudo de <strong>Criptografia Clássica (Cifra Afim)</strong>,
-        <strong>Funções Afim</strong> e <strong>Aritmética Modular</strong>.
+        Este projeto nasceu no estudo das <strong>funções inversas</strong>: codificar uma mensagem equivale a aplicar
+        uma função bijetiva, e decifrá-la significa percorrer o caminho de volta por meio da sua função inversa.
       </p>
       <p>
-        Na Cifra Afim, cada letra do alfabeto ($A=0, B=1, \dots, Z=25$) é associada a um número inteiro e transformada
-        por uma função afim em módulo 26, cuja decodificação depende da existência do inverso multiplicativo $a^{-1}
-        \pmod{26}$.
+        Reunimos aqui um material de apoio ilustrado com exemplos passo a passo, a apresentação de slides usada em sala
+        de aula e aplicações interativas para explorar a <strong>Cifra Afim</strong> em módulo 26:
       </p>
       <div class="formula-destaque">
-        $$C(x) = (ax + b) \pmod{26} \qquad \text{e} \qquad D(y) = a^{-1}(y - b) \pmod{26}$$
+        $$C(x) = (ax + b) \bmod 26 \qquad \text{e} \qquad D(y) = a^{-1}(y - b) \bmod 26$$
+      </div>
+    </div>
+
+    <h2>Material de Apoio e Apresentação de Aula</h2>
+
+    <div class="cards-grid">
+      <!-- Card: Texto de Apoio -->
+      <div class="tool-card">
+        <div>
+          <span class="badge badge-roxo">Texto Teórico e Exemplos</span>
+          <h3>Criptografia e Funções Inversas</h3>
+          <p>
+            Material de apoio em PDF (com código-fonte em LaTeX) apresentando referências históricas em notas de rodapé
+            e exemplos detalhados de codificação e decodificação.
+          </p>
+          <ul>
+            <li>História da criptografia: de César ao RSA e à criptografia pós-quântica.</li>
+            <li>Cifra de César (modelo letra–letra) e modelo letra–número do livro <em>Força Bruta</em>.</li>
+            <li>Cifra Afim (letra–número–letra), operador $\bmod\, 26$ e inverso multiplicativo.</li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a href="Criptografia.pdf" target="_blank" class="btn btn-primary" style="flex: 1; justify-content: center;">Ler PDF</a>
+          <a href="Criptografia.tex" download class="btn btn-secondary" style="justify-content: center;">Código .tex</a>
+        </div>
+      </div>
+
+      <!-- Card: Apresentação PPTX -->
+      <div class="tool-card">
+        <div>
+          <span class="badge badge-azul">Apresentação em Sala</span>
+          <h3>Slides da Aula (<code>02_Criptografia.pptx</code>)</h3>
+          <p>
+            Apresentação em PowerPoint com 60 slides para conduzir a exposição dialogada e as atividades práticas em
+            sala de aula.
+          </p>
+          <ul>
+            <li>Contexto histórico da comunicação na Roma Antiga e passo a passo da Cifra de César.</li>
+            <li>Construção guiada com blocos numéricos (<em>Força Bruta</em>) e com a tabela $0\text{--}25$.</li>
+            <li>Introdução visual ao operador $\bmod\, 26$, inverso multiplicativo e desafios finais.</li>
+          </ul>
+        </div>
+        <a href="02_Criptografia.pptx" download class="btn btn-secondary" style="justify-content: center;">Baixar Slides (.pptx)</a>
       </div>
     </div>
 
@@ -422,14 +483,13 @@
           <span class="badge badge-azul">Modo Exploratório (Chave Manual)</span>
           <h3>1. Cifra Afim com Parâmetros $a$ e $b$</h3>
           <p>
-            Ferramenta voltada para a experimentação pedagógica explícita dos coeficientes da função afim e do inverso
+            Ferramenta voltada para a experimentação pedagógica dos coeficientes da função afim e do inverso
             multiplicativo.
           </p>
           <ul>
-            <li>Escolha manualmente os valores inteiros de $a$ (coprimo com 26) e $b$.</li>
-            <li>Visualize em tempo real o cálculo automático do inverso multiplicativo $a^{-1} \pmod{26}$.</li>
-            <li>Ideal para estudar a condição de invertibilidade ($\text{mdc}(a, 26) = 1$) e testar chaves específicas
-              em aula.</li>
+            <li>Permite escolher manualmente os valores inteiros de $a$ (coprimo com $26$) e $b$.</li>
+            <li>Calcula e exibe em tempo real o inverso multiplicativo $a^{-1} \pmod{26}$.</li>
+            <li>Apoia o estudo da condição de invertibilidade ($\operatorname{mdc}(a, 26) = 1$) em sala de aula.</li>
           </ul>
         </div>
         <a href="cripto.html" class="btn btn-primary" style="justify-content: center;">Acessar Cifra Afim Manual</a>
@@ -446,7 +506,7 @@
           </p>
           <ul>
             <li>Sorteia aleatoriamente os parâmetros $a$ e $b$ a cada nova codificação.</li>
-            <li>Embute a chave de forma disfarçada nos 2 primeiros e nos 2 últimos caracteres do criptograma.</li>
+            <li>Embute a chave nos $2$ primeiros e nos $2$ últimos caracteres do criptograma.</li>
             <li>Decodifica automaticamente a mensagem extraindo os parâmetros dessas extremidades.</li>
           </ul>
         </div>
@@ -456,12 +516,16 @@
 
     <h2>Recurso Complementar em Python</h2>
 
-    <div class="chapter-card">
-      <h3>Script em Linha de Comando (<code>cripto.py</code>)</h3>
-      <p>
-        Implementação em Python puro das funções <code>inverso_multiplicativo</code>, <code>codificar</code> e
-        <code>decodificar</code>, ideal para análise algorítmica e atividades integradas de matemática e programação.
-      </p>
+    <div class="chapter-list">
+      <div class="chapter-card">
+        <h3>Script em Linha de Comando (<code>cripto.py</code>)</h3>
+        <p>
+          Implementação em Python puro das funções <code>inverso_multiplicativo</code>, <code>codificar</code> e
+          <code>decodificar</code>, voltada para análise algorítmica e atividades integradas de matemática e
+          programação.
+          <a href="cripto.py" download style="color: #2b6cb0; font-weight: 600; margin-left: 6px;">Baixar cripto.py</a>
+        </p>
+      </div>
     </div>
 
     <footer class="footer">

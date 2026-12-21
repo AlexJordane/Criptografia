@@ -1,0 +1,556 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{tcolorbox}
+\usepackage{parskip}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{verbatim}
+\usetikzlibrary{arrows.meta, calc}
+\setstretch{1.2}
+\tcbuselibrary{skins, breakable}
+\geometry{top=2cm, bottom=2cm, left=2.5cm, right=2.5cm}
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue]{hyperref}
+
+\usepackage{chngcntr}
+\counterwithout{footnote}{chapter}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\leftmark}
+\fancyfoot[C]{\thepage}
+
+% Estilo de caixa para destaque conceitual
+\newtcolorbox{destaque}[1][]{
+	enhanced,
+	breakable,
+	colback=gray!5,
+	colframe=black!70,
+	boxrule=1pt,
+	arc=4pt,
+	left=10pt,
+	right=10pt,
+	top=8pt,
+	bottom=8pt,
+	fonttitle=\bfseries,
+	code={%
+		\ifstrempty{#1}{%
+			\pgfkeysalso{notitle}%
+		}{%
+			\pgfkeysalso{title={#1}}%
+		}%
+	}
+}
+
+\begin{document}
+	
+	\begin{titlepage}
+		\centering
+		
+		\includegraphics[width=8cm]{../alexjordane.github.io/ifes.png}\\[1cm]
+		
+		{\Large \textbf{Instituto Federal do Espírito Santo}}\\[0.5cm]
+		{\large \textbf{Licenciatura em Matemática $\bullet$ Educimat}}\\[0.5cm]
+		{\large Introdução ao Estudo das Funções}
+		
+		\vspace{\fill}
+		
+		{\Huge \textbf{Criptografia e Funções Inversas}}\\[0.4cm]
+		{\LARGE \textbf{Da Cifra de César à Aritmética Modular}}\\[0.5cm]
+		{\Large Material de Apoio}
+		
+		\vspace{\fill}
+		
+		{\Large Professor Alex Jordane}
+		
+		\vspace{\fill}
+		
+		{\large Vitória -- ES}\\[0.2cm]
+		{\large 2026}
+		
+	\end{titlepage}
+	
+	\clearpage
+	\setcounter{page}{1}
+	
+	\chapter*{Apresentação}
+	\addcontentsline{toc}{chapter}{Apresentação}
+	\thispagestyle{empty}
+	
+	A ideia deste material nasceu dentro da sala de aula, durante o estudo das \textbf{funções inversas}. Quando conversamos sobre funções bijetivas, é comum que o assunto pareça distante do cotidiano, restrito a trocas mecânicas entre $x$ e $y$ no quadro. Mas basta pensar em como protegemos uma mensagem para perceber que essa matemática pulsa o tempo todo ao nosso redor: codificar um recado equivale a aplicar uma função; decifrá-lo significa percorrer o caminho de volta por meio da sua função inversa.
+	
+	Ao longo destas páginas, convidamos estudantes, professoras e professores a percorrer essa ponte entre o sigilo das mensagens e a álgebra das funções. Começamos com um passeio pela história da criptografia, das cartas enviadas pelas estradas de Roma até os desafios da era pós-quântica. Depois, colocamos a mão na massa em três modelos crescentes: a troca direta de letras na \textbf{Cifra de César}, o modelo \textbf{letra--número} proposto no livro \textit{Força Bruta} e, por fim, o modelo \textbf{letra--número--letra} com a operação $\bmod\, 26$ e o inverso multiplicativo.
+	
+	O texto foi escrito para ser lido sem pressa, com espaço para testar exemplos, errar contas, refazer trajetos e descobrir padrões em conjunto.
+	
+	Bons estudos!
+	
+	\vspace{\fill}
+	
+	{\footnotesize
+		\texttt{Material elaborado em dezembro de 2026.}\\
+		\texttt{Este material foi elaborado em colaboração com a inteligência artificial Gemini.}\\
+		\texttt{O compartilhamento e a reprodução deste material são permitidos para fins didáticos, desde que a fonte e a autoria sejam citadas.}\\
+		\texttt{Esta obra está licenciada com uma Licença Creative Commons Atribuição-NãoComercial-SemDerivações 4.0 Internacional.}
+		\vspace{0.8cm}
+		\begin{center}
+			\includegraphics[width=3.5cm]{../alexjordane.github.io/CC.png}
+		\end{center}
+	}
+	
+	\clearpage
+	\chapter*{Convenções e Notações}
+	\addcontentsline{toc}{chapter}{Convenções e Notações}
+	\thispagestyle{empty}
+	
+	Para tornar a leitura mais leve e evitar qualquer dúvida durante os exemplos, reunimos aqui os combinados adotados ao longo do texto:
+	
+	\vspace{0.3cm}
+	
+	\begin{destaque}[Padronização das Mensagens]
+		\begin{itemize}[leftmargin=1.2cm, label=--]
+			\item Adotamos o alfabeto latino de $26$ letras maiúsculas: de \texttt{A} até \texttt{Z}.
+			\item Para simplificar as contas iniciais, retiramos acentos, cedilhas, pontuações e espaços antes de codificar (por exemplo, ``ação'' passa a ser escrita como \texttt{ACAO}).
+			\item A letra $x$ representa a mensagem original (ou o número associado a ela), enquanto $y$ ou $C(x)$ representa a mensagem cifrada.
+		\end{itemize}
+	\end{destaque}
+	
+	\vspace{0.4cm}
+	
+	\section*{Símbolos Matemáticos Utilizados}
+	
+	\begin{itemize}[leftmargin=1.5cm, label=$\bullet$]
+		\item $\mathbb{Z}$: Conjunto dos números inteiros ($\dots, -2, -1, 0, 1, 2, \dots$).
+		\item $f^{-1}$ ou $D$: Função inversa, usada para desfazer a codificação e recuperar o texto original.
+		\item $a \bmod m$: Resto da divisão inteira de $a$ por $m$.
+		\item $a^{-1} \pmod{26}$: Inverso multiplicativo de $a$ no módulo $26$, ou seja, o número inteiro que, multiplicado por $a$, deixa resto $1$ na divisão por $26$.
+		\item $\operatorname{mdc}(a, b)$: Máximo divisor comum entre os números inteiros $a$ e $b$.
+		\item $\implies$: Indica que uma afirmação leva logicamente à seguinte.
+	\end{itemize}
+	
+	\clearpage
+	
+	\tableofcontents
+	\thispagestyle{empty}
+	
+	\clearpage
+	
+	% =========================================================================
+	% CAPÍTULO 1
+	% =========================================================================
+	\chapter{Um Passeio pela História da Criptografia}
+	\label{cap:historia}
+	
+	Desde que as pessoas começaram a registrar ideias em tábuas de argila, papiros ou pergaminhos, surgiu um desejo tão antigo quanto a própria escrita: contar algo a alguém sem que olhos curiosos pelo caminho entendessem o recado. A palavra \textbf{criptografia} vem do grego \textit{kryptós} (escondido) e \textit{gráphein} (escrever), literalmente, a arte da escrita oculta\footnote{Para um panorama histórico abrangente da criptografia, da Antiguidade à era contemporânea, ver: SINGH, Simon. \textit{O Livro dos Códigos}: a ciência do sigilo --- do antigo Egito à criptografia quântica. Tradução de Jorge Calife. Rio de Janeiro: Record, 2001; e KAHN, David. \textit{The Codebreakers}: The Comprehensive History of Secret Communication from Ancient Times to the Internet. New York: Scribner, 1996.}.
+	
+	Se olharmos a história de perto, percebemos que essa arte se parece com uma longa conversa entre duas figuras: quem cria fechaduras cada vez mais engenhosas para guardar segredos e quem aprende a ouvi-las com atenção até descobrir como abri-las.
+	
+	\section{Das Estradas de Roma à Análise de Frequência}
+	
+	Na Roma Antiga, não havia telefone, rádio nem internet. As ordens enviadas às tropas distantes viajavam no lombo de cavalos, nas mãos de mensageiras e mensageiros que cruzavam estradas de pedra sob sol, chuva e emboscadas. Se uma carta fosse interceptada por forças adversárias, uma campanha inteira poderia ruir antes mesmo da batalha começar.
+	
+	Para lidar com esse risco, o general romano Júlio César (100--44 a.C.) popularizou um método simples: trocar cada letra do recado por outra situada algumas posições adiante ou atrás no alfabeto\footnote{O relato histórico clássico sobre esse método encontra-se em: SUETÔNIO. \textit{A Vida dos Doze Césares}, ``Divus Iulius'', cap.~56, \S~6. O historiador romano registra que César substituía cada letra pela quarta seguinte no alfabeto (por exemplo, \texttt{D} no lugar de \texttt{A}).}. Mesmo que o pergaminho caísse em mãos erradas, o texto pareceria uma mistura sem sentido de caracteres. Para quem conhecia o combinado, o tamanho do salto no alfabeto, bastava desfazer o passo e ler a ordem com tranquilidade.
+	
+	Durante séculos, cifras de substituição como essa pareceram seguras. Até que, no século IX, em Bagdá, o estudioso árabe \textbf{Al-Kindi} mudou o jogo. Ele percebeu que toda língua tem sua própria música e suas marcas digitais: algumas letras aparecem o tempo todo (em português, \texttt{A} e \texttt{E} são muito comuns), enquanto outras surgem raramente (como \texttt{K}, \texttt{W} e \texttt{Y}). Contando quantas vezes cada símbolo aparecia em um texto cifrado, Al-Kindi inaugurou a \textbf{análise de frequência}\footnote{Sobre o manuscrito de Al-Kindi dedicado à decifração de mensagens cifradas e às contribuições árabes para a criptologia, ver: AL-KADI, Ibrahim A. Origins of Cryptology: The Arab Contributions. \textit{Cryptologia}, v.~16, n.~2, p.~97--126, 1992.} e mostrou que esconder letras sob uma única máscara fixa já não bastava.
+	
+	\section{Cifras Polialfabéticas e Máquinas Eletromecânicas}
+	
+	Para driblar a contagem de letras, surgiram no Renascimento as \textbf{cifras polialfabéticas}, como a famosa \textbf{Cifra de Vigenère} (século XVI)\footnote{A cifra polialfabética controlada por palavra-chave repetida foi publicada originalmente por Giovan Battista Bellaso em \textit{La cifra del Sig. Giovan Battista Bellaso} (Veneza, 1553), mas acabou conhecida pelo nome do diplomata francês Blaise de Vigenère, autor de \textit{Traicté des chiffres, ou secrètes manières d'escrire} (Paris, 1586). Ver KAHN, David. \textit{The Codebreakers}. New York: Scribner, 1996.}. Em vez de usar um único deslocamento fixo para o texto inteiro, esse método utiliza uma palavra-chave que alterna o salto de letra em letra. Assim, a mesma letra \texttt{A} pode virar \texttt{D} no início de uma frase e \texttt{M} logo depois, embaralhando o ritmo natural do idioma.
+	
+	No século XX, a criptografia saiu do papel e ganhou engrenagens, rotores e fios elétricos. O exemplo mais conhecido dessa fase é a máquina \textbf{Enigma}, usada pela Alemanha na Segunda Guerra Mundial. Seus rotores giravam a cada tecla pressionada, criando bilhões de configurações possíveis que mudavam diariamente. Decifrar essas transmissões exigiu um imenso esforço coletivo e internacional: começou com a engenhosidade matemática de um grupo polonês, com destaque para Marian Rejewski\footnote{O próprio matemático registrou esse processo em: REJEWSKI, Marian. How Polish Mathematicians Deciphered the Enigma. \textit{Annals of the History of Computing}, v.~3, n.~3, p.~213--234, 1981.}, e ganhou força em Bletchley Park, na Inglaterra, onde centenas de criptoanalistas, entre essas pessoas, Alan Turing e diversas mulheres matemáticas, como Joan Clarke\footnote{Sobre o trabalho em Bletchley Park, Alan Turing e Joan Clarke, ver: HODGES, Andrew. \textit{Alan Turing: The Enigma}. Princeton: Princeton University Press, 2014; e RANDALL, Anthony J. \textit{Joan Clarke: The Biography of a Bletchley Park Enigma}. Cloister House Press, 2019.}, construíram máquinas eletromecânicas capazes de encurtar drasticamente o conflito.
+	
+	\section{Chaves Públicas e o Nascimento do RSA}
+	
+	Até a década de 1970, todos os métodos conhecidos compartilhavam uma limitação incômoda: para trocar mensagens secretas, as duas pessoas precisavam combinar a mesma chave antes de começar. Imagine duas pessoas em países diferentes que nunca se viram e desejam enviar um segredo pela internet. Como combinar a chave sem que alguém escute o combinado?
+	
+	Esse dilema inspirou uma virada histórica conhecida como \textbf{criptografia assimétrica} ou de \textbf{chave pública}\footnote{A proposta aberta de criptografia de chave pública foi publicada em: DIFFIE, Whitfield; HELLMAN, Martin E. New Directions in Cryptography. \textit{IEEE Transactions on Information Theory}, v.~22, n.~6, p.~644--654, 1976.}. A imagem que melhor ajuda a visualizar essa ideia é a de um cadeado aberto: você envia o cadeado aberto para qualquer pessoa (a \textit{chave pública}); ela coloca a mensagem numa caixa e fecha o cadeado com um estalo; a partir daí, nem mesmo quem fechou consegue abri-lo novamente. Só você, que guardou consigo a \textit{chave privada}, pode destrancar a caixa.
+	
+	Em 1977, Ron Rivest, Adi Shamir e Leonard Adleman apresentaram o algoritmo \textbf{RSA}\footnote{Concebido em 1977 no MIT e publicado formalmente no ano seguinte em: RIVEST, Ronald L.; SHAMIR, Adi; ADLEMAN, Leonard. A Method for Obtaining Digital Signatures and Public-Key Cryptosystems. \textit{Communications of the ACM}, v.~21, n.~2, p.~120--126, 1978.}, construído sobre uma propriedade elegante da Teoria dos Números: multiplicar dois números primos enormes é rápido e simples para qualquer computador, mas fazer o caminho inverso, pegar o resultado e descobrir quais foram os dois primos originais, leva um tempo impraticável com os computadores clássicos. Junto de algoritmos simétricos modernos, como o \textbf{AES}, e da criptografia de \textbf{curvas elípticas}\footnote{O padrão AES foi oficializado em: NIST. \textit{FIPS PUB 197: Advanced Encryption Standard (AES)}. Gaithersburg: National Institute of Standards and Technology, 2001. Já a criptografia por curvas elípticas foi proposta de forma independente em: MILLER, Victor S. Use of Elliptic Curves in Cryptography. In: \textit{Advances in Cryptology --- CRYPTO '85}, LNCS, v.~218, p.~417--426, 1986; e KOBLITZ, Neal. Elliptic Curve Cryptosystems. \textit{Mathematics of Computation}, v.~48, n.~177, p.~203--209, 1987.}, o RSA passou a sustentar compras online, aplicativos de conversa, assinaturas digitais e sistemas bancários no mundo inteiro.
+	
+	\section{O Horizonte da Criptografia Pós-Quântica}
+	
+	A história das fechaduras e das chaves, porém, não parou no RSA. Nas últimas décadas, cientistas vêm desenvolvendo \textbf{computadores quânticos}, que operam sob as leis da mecânica quântica em vez dos bits tradicionais de zeros e uns. Em 1994, o matemático Peter Shor demonstrou que um computador quântico suficientemente grande e estável conseguiria fatorar números gigantescos em pouquíssimo tempo, quebrando a base matemática do RSA e das curvas elípticas\footnote{SHOR, Peter W. Algorithms for Quantum Computation: Discrete Logarithms and Factoring. In: \textit{Proceedings of the 35th Annual Symposium on Foundations of Computer Science (FOCS)}. Santa Fe: IEEE, 1994. p.~124--134.}.
+	
+	Embora computadores quânticos com essa capacidade ainda estejam em construção, a comunidade científica já trabalha em parceria para preparar a próxima geração de proteção: a \textbf{criptografia pós-quântica}. Em vez de depender apenas da fatoração de números primos, esses novos métodos apoiam-se em problemas matemáticos diferentes, como encontrar caminhos curtos em grades geométricas de altíssimas dimensões, chamadas de \textbf{reticulados} (\textit{lattices}), que resistem tanto aos computadores atuais quanto aos quânticos\footnote{Em agosto de 2024, o instituto norte-americano NIST publicou os primeiros padrões oficiais de criptografia pós-quântica baseados em reticulados, entre eles o padrão de encapsulamento de chaves ML-KEM: NIST. \textit{FIPS PUB 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard}. Gaithersburg: National Institute of Standards and Technology, 2024.}.
+	
+	Depois dessa viagem no tempo, vamos voltar à nossa sala de aula e começar do princípio. Afinal, os pilares matemáticos das cifras modernas, funções, inversas e aritmética modular, podem ser compreendidos com clareza a partir de modelos bem acessíveis.
+	
+	% =========================================================================
+	% CAPÍTULO 2
+	% =========================================================================
+	\chapter{Cifra de César: O Modelo Letra--Letra}
+	\label{cap:cesar}
+	
+	O primeiro modelo que vamos explorar funciona como uma roda de letras. Não precisamos ainda de fórmulas complicadas: basta alinhar o alfabeto em ordem e combinar um deslocamento fixo para todas as letras da mensagem.
+	
+	Na tradição atribuída a Júlio César, o combinado era dar um ``pulo'' de \textbf{3 posições} no alfabeto. Podemos combinar esse salto tanto para trás quanto para a frente, o importante é que quem envia e quem recebe conheçam a mesma direção e o mesmo número de casas.
+	
+	\begin{destaque}[Como Funciona o Modelo Letra--Letra]
+		Para construir uma tabela da Cifra de César com deslocamento de $3$ posições para trás:
+		\begin{itemize}[leftmargin=1.2cm]
+			\item Escrevemos na primeira linha o alfabeto original (\texttt{A} até \texttt{Z}).
+			\item Na segunda linha, deslocamos cada letra $3$ casas para a esquerda (ou seja, \texttt{D} passa a corresponder a \texttt{A}, \texttt{E} a \texttt{B}, e assim por diante).
+			\item Quando chegamos ao começo do alfabeto, damos a volta em círculo: \texttt{C} recua para \texttt{Z}, \texttt{B} recua para \texttt{Y} e \texttt{A} recua para \texttt{X}.
+		\end{itemize}
+	\end{destaque}
+	
+	A tabela abaixo mostra essa correspondência letra a letra (deslocamento de $3$ posições para trás):
+	
+	\begin{center}
+		\resizebox{\textwidth}{!}{%
+			\renewcommand{\arraystretch}{1.35}
+			\begin{tabular}{|c|*{26}{c|}}
+				\hline
+				\textbf{Original} & A & B & C & D & E & F & G & H & I & J & K & L & M & N & O & P & Q & R & S & T & U & V & W & X & Y & Z \\ \hline
+				\textbf{Cifrada}  & X & Y & Z & A & B & C & D & E & F & G & H & I & J & K & L & M & N & O & P & Q & R & S & T & U & V & W \\ \hline
+			\end{tabular}%
+		}
+	\end{center}
+	
+	Note que essa correspondência define uma \textbf{função bijetiva} entre o conjunto das $26$ letras e ele mesmo: cada letra original tem exatamente uma letra correspondente na linha de baixo, e nenhuma letra se repete. Justamente por isso existe uma \textbf{função inversa}: para decifrar, basta olhar da linha de baixo para a linha de cima, avançando $3$ posições no alfabeto.
+	
+	\section{Exemplos de Criptografia e Decriptografia}
+	
+	\subsection*{Exemplo 1: Criptografando \texttt{ROMA} (salto de 3 posições para trás)}
+	
+	Vamos cifrar a palavra \texttt{ROMA} usando a tabela anterior (recuando $3$ casas no alfabeto):
+	\begin{itemize}[leftmargin=1.5cm]
+		\item \texttt{R} $\longrightarrow$ \texttt{O}
+		\item \texttt{O} $\longrightarrow$ \texttt{L}
+		\item \texttt{M} $\longrightarrow$ \texttt{J}
+		\item \texttt{A} $\longrightarrow$ \texttt{X} \quad (dando a volta pelo final do alfabeto: \texttt{A} $\to$ \texttt{Z} $\to$ \texttt{Y} $\to$ \texttt{X})
+	\end{itemize}
+	
+	Assim, a palavra \texttt{ROMA} transforma-se no criptograma \textbf{\texttt{OLJX}}.
+	
+	\subsection*{Exemplo 2: Decriptografando \texttt{OLJX}}
+	
+	Agora vamos nos colocar no lugar de quem recebeu o bilhete com as letras \texttt{OLJX}. Sabendo que o recado foi cifrado com um recuo de $3$ letras, aplicamos o movimento inverso, avançar $3$ casas no alfabeto:
+	\begin{itemize}[leftmargin=1.5cm]
+		\item \texttt{O} $\longrightarrow$ \texttt{R}
+		\item \texttt{L} $\longrightarrow$ \texttt{O}
+		\item \texttt{J} $\longrightarrow$ \texttt{M}
+		\item \texttt{X} $\longrightarrow$ \texttt{A} \quad (avançando além de \texttt{Z}: \texttt{X} $\to$ \texttt{Y} $\to$ \texttt{Z} $\to$ \texttt{A})
+	\end{itemize}
+	
+	Recuperamos intacta a mensagem original: \textbf{\texttt{ROMA}}.
+	
+	\subsection*{Exemplo 3: Criptografia e Decriptografia com salto de 3 posições para a frente}
+	
+	Também é muito comum usar a Cifra de César avançando $3$ letras para cifrar e recuando $3$ letras para decifrar. Vamos testar esse combinado com a palavra \texttt{CURSO}:
+	
+	\begin{itemize}[leftmargin=1.5cm]
+		\item \textbf{Codificação (avançar $3$ casas):}
+		\texttt{C} $\to$ \texttt{F}, \quad \texttt{U} $\to$ \texttt{X}, \quad \texttt{R} $\to$ \texttt{U}, \quad \texttt{S} $\to$ \texttt{V}, \quad \texttt{O} $\to$ \texttt{R}.\\
+		Resultado cifrado: \textbf{\texttt{FXUVR}}.
+		\item \textbf{Decodificação (recuar $3$ casas):}
+		\texttt{F} $\to$ \texttt{C}, \quad \texttt{X} $\to$ \texttt{U}, \quad \texttt{U} $\to$ \texttt{R}, \quad \texttt{V} $\to$ \texttt{S}, \quad \texttt{R} $\to$ \texttt{O}.\\
+		Resultado recuperado: \textbf{\texttt{CURSO}}.
+	\end{itemize}
+	
+	Apesar de encantadora pela simplicidade, a Cifra de César guarda uma fragilidade evidente: existem apenas $25$ deslocamentos diferentes possíveis (o salto de $26$ posições devolve a própria letra). Qualquer pessoa com um lápis, um papel e um pouco de paciência consegue testar todas as possibilidades em poucos minutos. Como podemos dar um passo adiante e trazer a álgebra das funções para dentro desse jogo?
+	
+	% =========================================================================
+	% CAPÍTULO 3
+	% =========================================================================
+	\chapter{O Modelo Letra--Número do Livro \textit{Força Bruta}}
+	\label{cap:forca_bruta}
+	
+	Para transformar mensagens em números e aplicar diretamente funções do $1^\circ$ grau, vamos conhecer uma proposta muito criativa apresentada no livro \textit{Força Bruta}\footnote{BRAVIM, Josias Dioni; NUNES, Vanessa Battestin; SONDERMANN, Danielli Veiga Carneiro. \textit{Força bruta}. Vitória: Editora Ifes, 2017. Disponível em: \url{http://educapes.capes.gov.br/handle/capes/564238}.}, produto educacional desenvolvido no Programa Educimat do Ifes.
+	
+	A ideia central é abandonar a troca direta entre letras e dar a cada letra um rótulo numérico de \textbf{dois algarismos}, começando em $11$ e indo até $36$:
+	
+	\begin{center}
+		\resizebox{\textwidth}{!}{%
+			\renewcommand{\arraystretch}{1.35}
+			\begin{tabular}{|*{13}{c|}}
+				\hline
+				\textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{F} & \textbf{G} & \textbf{H} & \textbf{I} & \textbf{J} & \textbf{K} & \textbf{L} & \textbf{M} \\ \hline
+				11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 \\ \hline \hline
+				\textbf{N} & \textbf{O} & \textbf{P} & \textbf{Q} & \textbf{R} & \textbf{S} & \textbf{T} & \textbf{U} & \textbf{V} & \textbf{W} & \textbf{X} & \textbf{Y} & \textbf{Z} \\ \hline
+				24 & 25 & 26 & 27 & 28 & 29 & 30 & 31 & 32 & 33 & 34 & 35 & 36 \\ \hline
+			\end{tabular}%
+		}
+	\end{center}
+	
+	Por que começar no número $11$ em vez do $1$? Imagine tentar ler a sequência ``123'': ela representa \texttt{A} (1) seguido de \texttt{W} (23) ou \texttt{L} (12) seguido de \texttt{C} (3)? Quando toda letra ocupa exatamente dois dígitos, essa dúvida desaparece. Ao final da decodificação, basta fatiar a sequência numérica de dois em dois algarismos para recuperar cada letra sem tropeços.
+	
+	\begin{destaque}[Passo a Passo do Modelo Letra--Número]
+		\textbf{Para criptografar:}
+		\begin{enumerate}[leftmargin=1.2cm]
+			\item Convertemos cada letra da mensagem no número de dois algarismos correspondente na tabela ($11$ a $36$).
+			\item Juntamos todos os algarismos em uma única sequência contínua e a dividimos em blocos do tamanho que preferirmos. \textbf{Atenção:} nenhum bloco pode começar com o algarismo $0$, pois zeros à esquerda desaparecem nas contas e fariam falta na hora de remontar a palavra.
+			\item Aplicamos uma função afim $f(x) = ax + b$ (com $a \neq 0$) a cada bloco $x$, obtendo os blocos cifrados $y$.
+		\end{enumerate}
+		
+		\textbf{Para decriptografar:}
+		\begin{enumerate}[leftmargin=1.2cm]
+			\item Determinamos a \textbf{função inversa} $f^{-1}(y) = \dfrac{y - b}{a}$.
+			\item Aplicamos $f^{-1}$ a cada bloco cifrado recebido para recuperar os blocos originais.
+			\item Unimos os blocos em uma só sequência, separamos de dois em dois algarismos e traduzimos de volta para letras pela tabela.
+		\end{enumerate}
+	\end{destaque}
+	
+	Repare como esse modelo torna visível o papel da função inversa: se a função afim $f$ estica e desloca cada bloco numérico, a função $f^{-1}$ faz exatamente o trajeto de volta, desfazendo primeiro a soma e depois a multiplicação.
+	
+	\section{Exemplos de Criptografia e Decriptografia}
+	
+	\subsection*{Exemplo 1: Criptografando \texttt{CRIPTO} com $f(x) = 2x + 1$}
+	
+	Vamos acompanhar a codificação da palavra \texttt{CRIPTO}:
+	\begin{enumerate}[label=\alph*)]
+		\item \textit{Troca das letras por números:} pela tabela ($11$ a $36$), temos:
+		\[
+		\texttt{C} = 13, \quad \texttt{R} = 28, \quad \texttt{I} = 19, \quad \texttt{P} = 26, \quad \texttt{T} = 30, \quad \texttt{O} = 25.
+		\]
+		\item \textit{Junção e separação em blocos:} reunindo tudo, obtemos \texttt{132819263025}. Podemos separar essa sequência, por exemplo, em quatro blocos (cuidando para que nenhum comece com $0$):
+		\[
+		132 \;-\; 819 \;-\; 2630 \;-\; 25
+		\]
+		\item \textit{Aplicação da função $f(x) = 2x + 1$ em cada bloco:}
+		\begin{align*}
+			f(132)  &= 2 \cdot 132 + 1  = 264 + 1  = 265 \\
+			f(819)  &= 2 \cdot 819 + 1  = 1638 + 1 = 1639 \\
+			f(2630) &= 2 \cdot 2630 + 1 = 5260 + 1 = 5261 \\
+			f(25)   &= 2 \cdot 25 + 1   = 50 + 1   = 51
+		\end{align*}
+	\end{enumerate}
+	
+	A mensagem cifrada final é: \textbf{\texttt{265 - 1639 - 5261 - 51}}. Observe que a divisão em blocos ainda ajuda a disfarçar quantas letras existiam na palavra original.
+	
+	\subsection*{Exemplo 2: Decriptografando \texttt{265 - 1639 - 5261 - 51}}
+	
+	Para abrir o recado que acabamos de cifrar com $y = 2x + 1$, isolamos $x$ para encontrar a função inversa:
+	\[
+	y = 2x + 1 \implies y - 1 = 2x \implies x = \frac{y - 1}{2}
+	\]
+	Logo, $f^{-1}(y) = \dfrac{y - 1}{2}$. Aplicando a cada bloco recebido:
+	\begin{align*}
+		f^{-1}(265)  &= \frac{265 - 1}{2}  = \frac{264}{2}  = 132 \\
+		f^{-1}(1639) &= \frac{1639 - 1}{2} = \frac{1638}{2} = 819 \\
+		f^{-1}(5261) &= \frac{5261 - 1}{2} = \frac{5260}{2} = 2630 \\
+		f^{-1}(51)   &= \frac{51 - 1}{2}   = \frac{50}{2}   = 25
+	\end{align*}
+	
+	Unimos os quatro resultados em uma única fila (\texttt{132819263025}) e separamos de dois em dois dígitos:
+	\[
+	13 \;|\; 28 \;|\; 19 \;|\; 26 \;|\; 30 \;|\; 25 \;\longrightarrow\; \textbf{\texttt{C R I P T O}}
+	\]
+	
+	\subsection*{Exemplo 3: Decriptografando \texttt{572 - 1844 - 86} com $C(x) = 3x - 1$}
+	
+	Suponha agora que recebemos a sequência \texttt{572 - 1844 - 86}, cifrada com a função $C(x) = 3x - 1$. Qual palavra está escondida ali?
+	\begin{enumerate}[label=\alph*)]
+		\item \textit{Encontrando a função inversa:}
+		\[
+		y = 3x - 1 \implies y + 1 = 3x \implies C^{-1}(y) = \frac{y + 1}{3}
+		\]
+		\item \textit{Desfazendo a codificação bloco por bloco:}
+		\begin{align*}
+			C^{-1}(572)  &= \frac{572 + 1}{3}  = \frac{573}{3}  = 191 \\
+			C^{-1}(1844) &= \frac{1844 + 1}{3} = \frac{1845}{3} = 615 \\
+			C^{-1}(86)   &= \frac{86 + 1}{3}   = \frac{87}{3}   = 29
+		\end{align*}
+		\item \textit{Remontando a palavra:} juntando \texttt{191}, \texttt{615} e \texttt{29}, formamos \texttt{19161529}. Dividindo em pares de dois dígitos:
+		\[
+		19 \;|\; 16 \;|\; 15 \;|\; 29 \;\longrightarrow\; \textbf{\texttt{I F E S}}
+		\]
+	\end{enumerate}
+	
+	Esse modelo conversa muito bem com o estudo tradicional das funções afins em $\mathbb{R}$. Ainda assim, deixa uma pergunta no ar: e se quisermos usar uma função afim como $C(x) = 3x + 6$, mas fazendo com que o resultado cifrado volte a ser \textbf{outra letra do alfabeto}, e não uma lista de números grandes? É exatamente essa ponte que construiremos no próximo capítulo.
+	
+	% =========================================================================
+	% CAPÍTULO 4
+	% =========================================================================
+	\chapter{O Modelo Letra--Número--Letra: Módulo 26 e Inverso Multiplicativo}
+	\label{cap:cifra_afim}
+	
+	Neste modelo, conhecido na literatura como \textbf{Cifra Afim}, fazemos uma pequena viagem de ida e volta: cada letra vira um número, passa por uma função afim e regressa ao alfabeto como uma nova letra.
+	
+	Para que as contas com restos fiquem mais naturais, numeramos agora as $26$ letras de $0$ até $25$:
+	
+	\begin{center}
+		\resizebox{\textwidth}{!}{%
+			\renewcommand{\arraystretch}{1.35}
+			\begin{tabular}{|*{13}{c|}}
+				\hline
+				\textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{F} & \textbf{G} & \textbf{H} & \textbf{I} & \textbf{J} & \textbf{K} & \textbf{L} & \textbf{M} \\ \hline
+				0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline \hline
+				\textbf{N} & \textbf{O} & \textbf{P} & \textbf{Q} & \textbf{R} & \textbf{S} & \textbf{T} & \textbf{U} & \textbf{V} & \textbf{W} & \textbf{X} & \textbf{Y} & \textbf{Z} \\ \hline
+				13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 \\ \hline
+			\end{tabular}%
+		}
+	\end{center}
+	
+	\section{Quando o Resultado Sai da Tabela: A Operação $\bmod\, 26$}
+	
+	Imagine tentar codificar a palavra \texttt{ROMA} com a função $C(x) = 3x + 6$. Começando pela letra \texttt{R}, que corresponde a $x = 17$, calculamos:
+	\[
+	C(17) = 3 \cdot 17 + 6 = 51 + 6 = 57.
+	\]
+	
+	Aqui aparece um impasse: nossa tabela só vai até $25$. Que letra seria o número $57$?
+	
+	Podemos pensar no alfabeto como os ponteiros de um relógio circular com $26$ marcas, de $0$ a $25$. Sempre que o ponteiro completa uma volta inteira ($26$ passos), ele retorna à casa inicial. Assim, para saber onde o número $57$ vai parar, basta retirar voltas completas de $26$:
+	\[
+	57 - 26 = 31 \qquad \text{e} \qquad 31 - 26 = 5.
+	\]
+	
+	Depois de dar duas voltas completas no círculo do alfabeto, o número $57$ aterrissa na posição $5$, que corresponde à letra \texttt{F}.
+	
+	Na matemática, essa ideia de retirar voltas completas tem nome e símbolo próprios: é o operador \textbf{módulo} ($\bmod$). A expressão $a \bmod m$ devolve o \textbf{resto} da divisão inteira de $a$ por $m$\footnote{Para aprofundar o estudo da aritmética modular, do inverso multiplicativo e de suas conexões com a criptografia moderna (incluindo o RSA), recomenda-se: COUTINHO, Severino Collier. \textit{Números Inteiros e Criptografia RSA}. 3.~ed. Rio de Janeiro: IMPA, 2023.}.
+	
+	\begin{destaque}[A Cifra Afim no Módulo 26]
+		Dados dois números inteiros $a$ e $b$ (a chave da cifra), cada letra representada pelo número $x \in \{0, 1, \dots, 25\}$ é codificada pela função:
+		\[
+		C(x) = (ax + b) \bmod 26
+		\]
+		Como o resto da divisão por $26$ sempre pertence ao conjunto $\{0, 1, 2, \dots, 25\}$, o resultado nunca escapa da tabela do alfabeto.
+	\end{destaque}
+	
+	Observe que a própria Cifra de César do Capítulo~\ref{cap:cesar} é um caso particular da Cifra Afim: basta escolher $a = 1$ e $b = -3$ (para o salto para trás) ou $b = 3$ (para o salto para a frente).
+	
+	\subsection*{Exemplo 1: Criptografando \texttt{ROMA} com $C(x) = (3x + 6) \bmod 26$}
+	
+	Vamos calcular letra por letra usando a tabela de $0$ a $25$:
+	\begin{itemize}[leftmargin=1.3cm]
+		\item \texttt{R} ($x = 17$): $C(17) = (3 \cdot 17 + 6) \bmod 26 = 57 \bmod 26 = 5 \longrightarrow \texttt{F}$ \quad ($57 = 2 \cdot 26 + 5$).
+		\item \texttt{O} ($x = 14$): $C(14) = (3 \cdot 14 + 6) \bmod 26 = 48 \bmod 26 = 22 \longrightarrow \texttt{W}$ \quad ($48 = 1 \cdot 26 + 22$).
+		\item \texttt{M} ($x = 12$): $C(12) = (3 \cdot 12 + 6) \bmod 26 = 42 \bmod 26 = 16 \longrightarrow \texttt{Q}$ \quad ($42 = 1 \cdot 26 + 16$).
+		\item \texttt{A} ($x = 0$): $C(0) = (3 \cdot 0 + 6) \bmod 26 = 6 \bmod 26 = 6 \longrightarrow \texttt{G}$ \quad ($6 = 0 \cdot 26 + 6$).
+	\end{itemize}
+	
+	Portanto, \texttt{ROMA} torna-se \textbf{\texttt{FWQG}}.
+	
+	\section{O Caminho de Volta: Inverso Multiplicativo}
+	
+	Agora vem a pergunta que nos trouxe até aqui: se alguém recebe \texttt{FWQG} e sabe que a regra foi $y = (3x + 6) \bmod 26$, como encontrar o valor original de $x$?
+	
+	Primeiro, desfazemos a soma de $6$, subtraindo $6$ dos dois lados (no universo dos restos módulo $26$):
+	\[
+	(3x) \bmod 26 = (y - 6) \bmod 26.
+	\]
+	
+	No conjunto dos números reais, nosso próximo impulso seria dividir tudo por $3$. Mas, dentro do relógio de $26$ números inteiros, uma divisão como $\frac{5}{3}$ não faz sentido, não existe uma ``letra $1{,}666\dots$'' no alfabeto! Precisamos de uma alternativa inteira para desfazer a multiplicação por $3$.
+	
+	A saída é procurar um número inteiro $z$ que, ao multiplicar $3$, produza resto $1$ na divisão por $26$, ou seja:
+	\[
+	(3 \cdot z) \bmod 26 = 1.
+	\]
+	
+	Vamos pensar com calma: quais números deixam resto $1$ quando divididos por $26$? São os múltiplos de $26$ somados a $1$:
+	\[
+	1, \quad 27, \quad 53, \quad 79, \quad \dots
+	\]
+	
+	Logo na segunda tentativa já damos sorte! O número $27$ é divisível por $3$, pois $3 \cdot 9 = 27$. Como $27 \bmod 26 = 1$, concluímos que $z = 9$ é o \textbf{inverso multiplicativo} de $3$ módulo $26$ (notado por $3^{-1} \equiv 9 \pmod{26}$).
+	
+	Por que isso resolve o nosso problema? Multiplicando os dois lados da relação por $9$:
+	\[
+	(9 \cdot 3x) \bmod 26 = 9(y - 6) \bmod 26 \implies (27x) \bmod 26 = 9(y - 6) \bmod 26.
+	\]
+	
+	Como $27 = 26 + 1$, temos $27x = 26x + x$. A parcela $26x$ representa voltas completas no relógio e não altera o resto; sobra apenas $x$! Assim, como $0 \leqslant x \leqslant 25$, obtemos a função inversa de decodificação:
+	\[
+	D(y) = 9(y - 6) \bmod 26.
+	\]
+	
+	\begin{destaque}[Função Inversa na Cifra Afim e Condição de Existência]
+		Para a função de codificação $C(x) = (ax + b) \bmod 26$, a função de decodificação (inversa) é dada por:
+		\[
+		D(y) = a^{-1} \cdot (y - b) \bmod 26
+		\]
+		em que $a^{-1}$ é o inverso multiplicativo de $a$ módulo $26$, isto é, $(a \cdot a^{-1}) \bmod 26 = 1$.
+		
+		\vspace{0.2cm}
+		\textbf{Quando existe $a^{-1}$?} Somente quando $a$ e $26$ são \textbf{primos entre si}, ou seja, $\operatorname{mdc}(a, 26) = 1$. Como $26 = 2 \cdot 13$, não podemos escolher valores de $a$ que sejam pares nem múltiplos de $13$.
+	\end{destaque}
+	
+	Vale entender o que acontece se desrespeitarmos essa condição. Imagine escolher $a = 2$ e $b = 0$, isto é, $C(x) = (2x) \bmod 26$. Nesse caso:
+	\begin{itemize}[leftmargin=1.5cm]
+		\item Para \texttt{A} ($x = 0$): $C(0) = 0 \bmod 26 = 0 \longrightarrow \texttt{A}$.
+		\item Para \texttt{N} ($x = 13$): $C(13) = 26 \bmod 26 = 0 \longrightarrow \texttt{A}$.
+	\end{itemize}
+	
+	Duas letras diferentes foram levadas à mesma letra \texttt{A}! A função deixou de ser injetiva e, por consequência, não tem função inversa: quem recebesse a letra \texttt{A} nunca saberia se a letra original era \texttt{A} ou \texttt{N}.
+	
+	Para facilitar consultas e testes em sala de aula, a tabela a seguir reúne todos os $12$ valores possíveis de $a$ entre $0$ e $25$ que admitem inverso multiplicativo módulo $26$:
+	
+	\begin{center}
+		\renewcommand{\arraystretch}{1.35}
+		\begin{tabular}{|c|*{12}{c|}}
+			\hline
+			$a$ & 1 & 3 & 5 & 7 & 9 & 11 & 15 & 17 & 19 & 21 & 23 & 25 \\ \hline
+			$a^{-1} \pmod{26}$ & 1 & 9 & 21 & 15 & 3 & 19 & 7 & 23 & 11 & 5 & 17 & 25 \\ \hline
+		\end{tabular}
+	\end{center}
+	
+	\begin{destaque}[Um Cuidado Importante com Números Negativos]
+		Ao aplicar a fórmula $D(y) = a^{-1}(y - b) \bmod 26$ (ou mesmo $C(x)$ quando $b$ é negativo), o número dentro dos parênteses pode ficar negativo. Para encontrar o resto positivo entre $0$ e $25$, basta somar $26$ tantas vezes quantas forem necessárias até cair dentro do intervalo da tabela.
+		
+		Por exemplo: $(-2) \bmod 26 = -2 + 26 = 24$, pois $-2 = (-1) \cdot 26 + 24$.
+	\end{destaque}
+	
+	\section{Exemplos de Criptografia e Decriptografia no Módulo 26}
+	
+	\subsection*{Exemplo 2: Decriptografando \texttt{GNSX} com $C(x) = (3x + 6) \bmod 26$}
+	
+	Já sabemos que o inverso multiplicativo de $3$ módulo $26$ é $9$, logo $D(y) = 9(y - 6) \bmod 26$. Vamos decifrar \texttt{GNSX}:
+	\begin{itemize}[leftmargin=1.3cm]
+		\item \texttt{G} ($y = 6$): $D(6) = 9(6 - 6) \bmod 26 = 0 \bmod 26 = 0 \longrightarrow \texttt{A}$.
+		\item \texttt{N} ($y = 13$): $D(13) = 9(13 - 6) \bmod 26 = 9 \cdot 7 \bmod 26 = 63 \bmod 26 = 11 \longrightarrow \texttt{L}$ \quad ($63 = 2 \cdot 26 + 11$).
+		\item \texttt{S} ($y = 18$): $D(18) = 9(18 - 6) \bmod 26 = 9 \cdot 12 \bmod 26 = 108 \bmod 26 = 4 \longrightarrow \texttt{E}$ \quad ($108 = 4 \cdot 26 + 4$).
+		\item \texttt{X} ($y = 23$): $D(23) = 9(23 - 6) \bmod 26 = 9 \cdot 17 \bmod 26 = 153 \bmod 26 = 23 \longrightarrow \texttt{X}$ \quad ($153 = 5 \cdot 26 + 23$).
+	\end{itemize}
+	
+	A palavra escondida em \texttt{GNSX} é \textbf{\texttt{ALEX}}.
+	
+	\subsection*{Exemplo 3: Criptografia e Decriptografia de \texttt{VIDA} com $C(x) = (5x - 2) \bmod 26$}
+	
+	Neste último exemplo, escolhemos $a = 5$ e $b = -2$ para observar como lidar com resultados negativos na aritmética modular.
+	
+	\textbf{1ª Parte — Codificação de \texttt{VIDA}:}
+	\begin{itemize}[leftmargin=1.3cm]
+		\item \texttt{V} ($x = 21$): $C(21) = (5 \cdot 21 - 2) \bmod 26 = 103 \bmod 26 = 25 \longrightarrow \texttt{Z}$ \quad ($103 = 3 \cdot 26 + 25$).
+		\item \texttt{I} ($x = 8$): $C(8) = (5 \cdot 8 - 2) \bmod 26 = 38 \bmod 26 = 12 \longrightarrow \texttt{M}$ \quad ($38 = 1 \cdot 26 + 12$).
+		\item \texttt{D} ($x = 3$): $C(3) = (5 \cdot 3 - 2) \bmod 26 = 13 \bmod 26 = 13 \longrightarrow \texttt{N}$.
+		\item \texttt{A} ($x = 0$): $C(0) = (5 \cdot 0 - 2) \bmod 26 = (-2) \bmod 26 = (-2 + 26) = 24 \longrightarrow \texttt{Y}$.
+	\end{itemize}
+	
+	Assim, \texttt{VIDA} é codificada como \textbf{\texttt{ZMNY}}.
+	
+	\textbf{2ª Parte — Decodificação de \texttt{ZMNY}:}
+	
+	Consultando nossa tabela de inversos (ou conferindo que $5 \cdot 21 = 105 = 4 \cdot 26 + 1$), encontramos $5^{-1} \equiv 21 \pmod{26}$. Como $b = -2$, a subtração $y - b$ vira $y - (-2) = y + 2$. Logo, a função inversa é:
+	\[
+	D(y) = 21(y + 2) \bmod 26.
+	\]
+	
+	Aplicando a cada letra de \texttt{ZMNY}:
+	\begin{itemize}[leftmargin=1.3cm]
+		\item \texttt{Z} ($y = 25$): $D(25) = 21(25 + 2) \bmod 26 = (21 \cdot 27) \bmod 26 = 567 \bmod 26 = 21 \longrightarrow \texttt{V}$ \quad ($567 = 21 \cdot 26 + 21$).
+		\item \texttt{M} ($y = 12$): $D(12) = 21(12 + 2) \bmod 26 = (21 \cdot 14) \bmod 26 = 294 \bmod 26 = 8 \longrightarrow \texttt{I}$ \quad ($294 = 11 \cdot 26 + 8$).
+		\item \texttt{N} ($y = 13$): $D(13) = 21(13 + 2) \bmod 26 = (21 \cdot 15) \bmod 26 = 315 \bmod 26 = 3 \longrightarrow \texttt{D}$ \quad ($315 = 12 \cdot 26 + 3$).
+		\item \texttt{Y} ($y = 24$): $D(24) = 21(24 + 2) \bmod 26 = (21 \cdot 26) \bmod 26 = 546 \bmod 26 = 0 \longrightarrow \texttt{A}$ \quad ($546 = 21 \cdot 26 + 0$).
+	\end{itemize}
+	
+	Com as contas fechadas, a palavra \textbf{\texttt{VIDA}} reaparece exatamente como partiu.
+	
+	\section{Para Continuar Explorando}
+	
+	Ao comparar os três caminhos percorridos neste material, notamos uma ideia comum costurando cada etapa: sem uma função bijetiva, e sem o conhecimento da sua inversa, não é possível garantir que uma mensagem viaje em segurança e chegue legível ao destino.
+	
+	Para experimentar novas chaves, testar o cálculo automático do inverso multiplicativo e trocar recados cifrados com colegas, convidamos você a acessar as aplicações interativas disponíveis na página deste projeto:
+	\begin{center}
+		\url{https://alexjordane.github.io/Criptografia/}
+	\end{center}
+	
+\end{document}
