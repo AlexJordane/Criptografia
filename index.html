@@ -397,14 +397,11 @@
     </div>
 
     <h1>Criptografia e Funções Inversas</h1>
-    <p class="subtitulo">Da Cifra de César à Aritmética Modular — Material de Apoio, Slides e Aplicações Interativas</p>
+    <p class="subtitulo">Da Cifra de César à Aritmética Modular — Material de Apoio e Aplicações Interativas</p>
 
     <div class="actions-bar">
       <a href="Criptografia.pdf" class="btn btn-primary" target="_blank">
         📄 Material de Apoio (PDF)
-      </a>
-      <a href="02_Criptografia.pptx" class="btn btn-secondary" download>
-        📊 Slides da Aula (.pptx)
       </a>
       <a href="cripto.html" class="btn btn-primary">
         🔐 Cifra Afim Manual
@@ -423,17 +420,17 @@
         uma função bijetiva, e decifrá-la significa percorrer o caminho de volta por meio da sua função inversa.
       </p>
       <p>
-        Reunimos aqui um material de apoio ilustrado com exemplos passo a passo, a apresentação de slides usada em sala
-        de aula e aplicações interativas para explorar a <strong>Cifra Afim</strong> em módulo 26:
+        Reunimos aqui um material de apoio ilustrado com exemplos passo a passo e aplicações interativas para explorar
+        a <strong>Cifra Afim</strong> em módulo 26:
       </p>
       <div class="formula-destaque">
         $$C(x) = (ax + b) \bmod 26 \qquad \text{e} \qquad D(y) = a^{-1}(y - b) \bmod 26$$
       </div>
     </div>
 
-    <h2>Material de Apoio e Apresentação de Aula</h2>
+    <h2>Material de Apoio</h2>
 
-    <div class="cards-grid">
+    <div class="cards-grid" style="grid-template-columns: 1fr;">
       <!-- Card: Texto de Apoio -->
       <div class="tool-card">
         <div>
@@ -450,27 +447,9 @@
           </ul>
         </div>
         <div class="card-actions">
-          <a href="Criptografia.pdf" target="_blank" class="btn btn-primary" style="flex: 1; justify-content: center;">Ler PDF</a>
+          <a href="Criptografia.pdf" target="_blank" class="btn btn-primary" style="justify-content: center;">Ler PDF</a>
           <a href="Criptografia.tex" download class="btn btn-secondary" style="justify-content: center;">Código .tex</a>
         </div>
-      </div>
-
-      <!-- Card: Apresentação PPTX -->
-      <div class="tool-card">
-        <div>
-          <span class="badge badge-azul">Apresentação em Sala</span>
-          <h3>Slides da Aula (<code>02_Criptografia.pptx</code>)</h3>
-          <p>
-            Apresentação em PowerPoint com 60 slides para conduzir a exposição dialogada e as atividades práticas em
-            sala de aula.
-          </p>
-          <ul>
-            <li>Contexto histórico da comunicação na Roma Antiga e passo a passo da Cifra de César.</li>
-            <li>Construção guiada com blocos numéricos (<em>Força Bruta</em>) e com a tabela $0\text{--}25$.</li>
-            <li>Introdução visual ao operador $\bmod\, 26$, inverso multiplicativo e desafios finais.</li>
-          </ul>
-        </div>
-        <a href="02_Criptografia.pptx" download class="btn btn-secondary" style="justify-content: center;">Baixar Slides (.pptx)</a>
       </div>
     </div>
 
